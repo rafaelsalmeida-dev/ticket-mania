@@ -1,5 +1,6 @@
 package com.github.rafael_souza_de_almeida.ticket_mania.catalog.controller;
 
+import com.github.rafael_souza_de_almeida.ticket_mania.catalog.controller.docs.EventControllerDocs;
 import com.github.rafael_souza_de_almeida.ticket_mania.catalog.dto.EventRequestDto;
 import com.github.rafael_souza_de_almeida.ticket_mania.catalog.dto.EventResponseDto;
 import com.github.rafael_souza_de_almeida.ticket_mania.catalog.service.EventService;
@@ -22,7 +23,7 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/v1/events")
-public class EventController {
+public class EventController implements EventControllerDocs {
 
     private final EventService eventService;
     private final TicketService ticketService;
@@ -33,6 +34,7 @@ public class EventController {
     }
 
     @GetMapping
+    @Override
     public ResponseEntity<Page<EventResponseDto>> findAll(
             @RequestParam(value = "page", defaultValue = "0") Integer page,
             @RequestParam(value = "size", defaultValue = "12") Integer size,
@@ -47,6 +49,7 @@ public class EventController {
     }
 
     @GetMapping("/search/{name}")
+    @Override
     public ResponseEntity<Page<EventResponseDto>> findByName(@PathVariable String name,
                                                              @RequestParam(value = "page", defaultValue = "0") Integer page,
                                                              @RequestParam(value = "size", defaultValue = "12") Integer size,
@@ -63,6 +66,7 @@ public class EventController {
     }
 
     @PostMapping
+    @Override
     public ResponseEntity<EventResponseDto> create(@RequestBody @Valid EventRequestDto requestDto) {
 
         EventResponseDto response = eventService.create(requestDto);
@@ -72,6 +76,7 @@ public class EventController {
     }
 
     @PutMapping("/{id}")
+    @Override
     public ResponseEntity<EventResponseDto> update(@PathVariable UUID id, @RequestBody @Valid EventRequestDto requestDto) {
 
         EventResponseDto response = eventService.update(requestDto, id);
@@ -81,6 +86,7 @@ public class EventController {
     }
 
     @DeleteMapping("/{id}")
+    @Override
     public void delete(@PathVariable UUID id) {
 
         eventService.delete(id);
@@ -88,6 +94,7 @@ public class EventController {
     }
 
     @PostMapping("/{id}/tickets")
+    @Override
     public ResponseEntity<Void> add_tickets(@PathVariable UUID id, @RequestBody @Valid TicketBatchRequestDto dto) {
 
         ticketService.generateTicketsForEvent(id, dto);
@@ -97,6 +104,7 @@ public class EventController {
     }
 
     @PutMapping("/{eventId}/tickets/{type}")
+    @Override
     public TicketUpdateResponseDto updateTicketPrice(@PathVariable UUID eventId,
                                                      @PathVariable TicketType type,
                                                      @RequestBody @Valid TicketUpdateRequestDto dto) {
@@ -104,6 +112,7 @@ public class EventController {
     }
 
     @DeleteMapping("/{eventId}/tickets/{type}")
+    @Override
     public TicketUpdateResponseDto deleteTickets(@PathVariable UUID eventId,
                                                  @PathVariable TicketType type,
                                                  @RequestParam(required = false) @Min(1) Integer quantity) {

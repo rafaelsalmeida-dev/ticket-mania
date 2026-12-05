@@ -1,12 +1,9 @@
 package com.github.rafael_souza_de_almeida.ticket_mania.catalog.dto;
 
-import org.springframework.hateoas.RepresentationModel;
-import org.springframework.hateoas.server.core.Relation;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
 
-@Relation(collectionRelation = "events")
 public class EventResponseDto {
 
     private UUID id;

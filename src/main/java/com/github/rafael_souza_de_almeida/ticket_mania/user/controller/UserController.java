@@ -1,5 +1,6 @@
 package com.github.rafael_souza_de_almeida.ticket_mania.user.controller;
 
+import com.github.rafael_souza_de_almeida.ticket_mania.user.controller.docs.UserControllerDocs;
 import com.github.rafael_souza_de_almeida.ticket_mania.user.dto.UpdateRoleDto;
 import com.github.rafael_souza_de_almeida.ticket_mania.user.service.UserService;
 import jakarta.validation.Valid;
@@ -10,7 +11,7 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/v1/users")
-public class UserController {
+public class UserController implements UserControllerDocs {
 
     private final UserService userService;
 
@@ -19,6 +20,7 @@ public class UserController {
     }
 
     @PatchMapping("/{id}/role")
+    @Override
     public ResponseEntity<Void> updateRole(@PathVariable UUID id, @RequestBody @Valid UpdateRoleDto dto) {
 
         userService.updateUserRole(id, dto.role());

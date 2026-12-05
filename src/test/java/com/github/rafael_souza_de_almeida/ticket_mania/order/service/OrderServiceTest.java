@@ -1,8 +1,16 @@
 package com.github.rafael_souza_de_almeida.ticket_mania.order.service;
 
+import com.github.rafael_souza_de_almeida.ticket_mania.catalog.repository.EventRepository;
+import com.github.rafael_souza_de_almeida.ticket_mania.mapper.OrderMapper;
+import com.github.rafael_souza_de_almeida.ticket_mania.order.domain.Order;
+import com.github.rafael_souza_de_almeida.ticket_mania.order.domain.enums.OrderStatus;
+import com.github.rafael_souza_de_almeida.ticket_mania.order.domain.enums.TicketType;
 import com.github.rafael_souza_de_almeida.ticket_mania.order.dto.order.OrderRequestDto;
 import com.github.rafael_souza_de_almeida.ticket_mania.order.dto.order.OrderResponseDto;
-import com.github.rafael_souza_de_almeida.ticket_mania.order.exception.TicketUnavailableException;
+import com.github.rafael_souza_de_almeida.ticket_mania.order.dto.order.OrderSummaryDto;
+import com.github.rafael_souza_de_almeida.ticket_mania.order.exception.EventNotFoundException;
+import com.github.rafael_souza_de_almeida.ticket_mania.order.exception.OrderNotFoundException;
+import com.github.rafael_souza_de_almeida.ticket_mania.order.repository.OrderRepository;
 import com.github.rafael_souza_de_almeida.ticket_mania.user.domain.User;
 import com.github.rafael_souza_de_almeida.ticket_mania.user.domain.enums.Role;
 import org.junit.jupiter.api.AfterEach;
@@ -13,50 +21,53 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.redisson.api.RLock;
-import org.redisson.api.RedissonClient;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.authentication.InsufficientAuthenticationException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
-import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class OrderServiceTest {
 
     @Mock
-    private RedissonClient redissonClient;
-
-    @Mock
     private OrderTransactionalService orderTransactionalService;
 
     @Mock
-    private RLock rLock;
+    private OrderRepository orderRepository;
+
+    @Mock
+    private EventRepository eventRepository;
+
+    @Mock
+    private OrderMapper orderMapper;
 
     @InjectMocks
     private OrderService orderService;
 
-    private UUID ticketId;
+    private UUID eventId;
     private User loggedUser;
     private OrderRequestDto requestDto;
 
     @BeforeEach
     void setUp() {
-        ticketId = UUID.randomUUID();
-        requestDto = new OrderRequestDto(ticketId);
-        loggedUser = User.builder()
-                .id(UUID.randomUUID())
-                .email("user@test.com")
-                .role(Role.ROLE_USER)
-                .build();
+        eventId = UUID.randomUUID();
+        requestDto = new OrderRequestDto(eventId, TicketType.FULL, 2);
+        loggedUser = new User(UUID.randomUUID(), "Test User", "user@test.com", "secret", Role.ROLE_USER);
     }
 
     @AfterEach
@@ -64,64 +75,102 @@ class OrderServiceTest {
         SecurityContextHolder.clearContext();
     }
 
-    private void authenticateAs(User user) {
-        var authToken = new UsernamePasswordAuthenticationToken(user, null, user.getAuthorities());
+    private void authenticateAs(Object principal) {
+        var authToken = new UsernamePasswordAuthenticationToken(principal, null, List.of());
         SecurityContextHolder.getContext().setAuthentication(authToken);
     }
 
     @Test
-    @DisplayName("create - should acquire the lock, delegate to the transactional service and release the lock")
-    void shouldCreateOrderWhenLockIsAcquired() throws InterruptedException {
+    @DisplayName("create - should delegate to the transactional service with the logged user id")
+    void shouldCreateOrderForLoggedUser() {
         authenticateAs(loggedUser);
 
-        OrderResponseDto expectedResponse = new OrderResponseDto(UUID.randomUUID(), ticketId, loggedUser.getId(), "secret");
+        OrderResponseDto expected = new OrderResponseDto(
+                UUID.randomUUID(), List.of(UUID.randomUUID(), UUID.randomUUID()), loggedUser.getId(), new BigDecimal("300.00"));
 
-        when(redissonClient.getLock("lock:ticket:" + ticketId)).thenReturn(rLock);
-        when(rLock.tryLock(1, 10, TimeUnit.SECONDS)).thenReturn(true);
-        when(rLock.isHeldByCurrentThread()).thenReturn(true);
-        when(orderTransactionalService.createWithTransaction(requestDto, loggedUser.getId())).thenReturn(expectedResponse);
+        when(eventRepository.existsById(eventId)).thenReturn(true);
+        when(orderTransactionalService.createWithTransaction(requestDto, loggedUser.getId())).thenReturn(expected);
 
         OrderResponseDto result = orderService.create(requestDto);
 
-        assertEquals(expectedResponse, result);
-        verify(orderTransactionalService, times(1)).createWithTransaction(requestDto, loggedUser.getId());
-        verify(rLock, times(1)).unlock();
+        assertEquals(expected, result);
+        verify(orderTransactionalService).createWithTransaction(requestDto, loggedUser.getId());
     }
 
     @Test
-    @DisplayName("create - should throw InsufficientAuthenticationException when there is no authenticated user")
+    @DisplayName("create - should throw InsufficientAuthenticationException when there is no authentication")
     void shouldThrowWhenUserIsNotAuthenticated() {
         SecurityContextHolder.clearContext();
 
         assertThrows(InsufficientAuthenticationException.class, () -> orderService.create(requestDto));
+
+        verifyNoInteractions(eventRepository, orderTransactionalService);
     }
 
     @Test
-    @DisplayName("create - should throw TicketUnavailableException when the lock cannot be acquired")
-    void shouldThrowWhenLockIsNotAcquired() throws InterruptedException {
-        authenticateAs(loggedUser);
+    @DisplayName("create - should throw InsufficientAuthenticationException when the principal is not a User")
+    void shouldThrowWhenPrincipalIsNotAUser() {
+        authenticateAs("anonymousUser");
 
-        when(redissonClient.getLock("lock:ticket:" + ticketId)).thenReturn(rLock);
-        when(rLock.tryLock(1, 10, TimeUnit.SECONDS)).thenReturn(false);
-        when(rLock.isHeldByCurrentThread()).thenReturn(false);
+        assertThrows(InsufficientAuthenticationException.class, () -> orderService.create(requestDto));
 
-        assertThrows(TicketUnavailableException.class, () -> orderService.create(requestDto));
-
-        verify(orderTransactionalService, times(0)).createWithTransaction(requestDto, loggedUser.getId());
-        verify(rLock, times(0)).unlock();
+        verifyNoInteractions(eventRepository, orderTransactionalService);
     }
 
     @Test
-    @DisplayName("create - should wrap InterruptedException in a RuntimeException and restore the interrupt flag")
-    void shouldWrapInterruptedExceptionAndRestoreFlag() throws InterruptedException {
+    @DisplayName("create - should throw EventNotFoundException when the event does not exist")
+    void shouldThrowWhenEventDoesNotExist() {
         authenticateAs(loggedUser);
+        when(eventRepository.existsById(eventId)).thenReturn(false);
 
-        when(redissonClient.getLock("lock:ticket:" + ticketId)).thenReturn(rLock);
-        when(rLock.tryLock(1, 10, TimeUnit.SECONDS)).thenThrow(new InterruptedException("interrupted"));
-        when(rLock.isHeldByCurrentThread()).thenReturn(false);
+        assertThrows(EventNotFoundException.class, () -> orderService.create(requestDto));
 
-        assertThrows(RuntimeException.class, () -> orderService.create(requestDto));
+        verifyNoInteractions(orderTransactionalService);
+    }
 
-        assertEquals(true, Thread.interrupted(), "Interrupt flag should have been restored on the current thread");
+    @Test
+    @DisplayName("findMyOrders - should return the user's orders mapped to summaries")
+    void shouldFindMyOrders() {
+        Pageable pageable = PageRequest.of(0, 12);
+        Order order = new Order();
+        order.setId(UUID.randomUUID());
+        OrderSummaryDto summary = summaryOf(order.getId());
+
+        when(orderRepository.findByUserId(loggedUser.getId(), pageable))
+                .thenReturn(new PageImpl<>(List.of(order), pageable, 1));
+        when(orderMapper.toSummary(order)).thenReturn(summary);
+
+        Page<OrderSummaryDto> result = orderService.findMyOrders(loggedUser.getId(), pageable);
+
+        assertEquals(1, result.getTotalElements());
+        assertEquals(summary, result.getContent().get(0));
+    }
+
+    @Test
+    @DisplayName("findMyOrder - should return the summary of an order owned by the user")
+    void shouldFindMyOrder() {
+        Order order = new Order();
+        order.setId(UUID.randomUUID());
+        OrderSummaryDto summary = summaryOf(order.getId());
+
+        when(orderRepository.findByIdAndUserId(order.getId(), loggedUser.getId())).thenReturn(Optional.of(order));
+        when(orderMapper.toSummary(order)).thenReturn(summary);
+
+        assertEquals(summary, orderService.findMyOrder(order.getId(), loggedUser.getId()));
+    }
+
+    @Test
+    @DisplayName("findMyOrder - should throw OrderNotFoundException when the order is not found for the user")
+    void shouldThrowWhenOrderNotFound() {
+        UUID orderId = UUID.randomUUID();
+        when(orderRepository.findByIdAndUserId(orderId, loggedUser.getId())).thenReturn(Optional.empty());
+
+        assertThrows(OrderNotFoundException.class, () -> orderService.findMyOrder(orderId, loggedUser.getId()));
+
+        verifyNoInteractions(orderMapper);
+    }
+
+    private static OrderSummaryDto summaryOf(UUID orderId) {
+        return new OrderSummaryDto(orderId, OrderStatus.PENDING, new BigDecimal("150.00"), LocalDateTime.now(), List.of());
     }
 }
