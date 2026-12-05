@@ -5,7 +5,7 @@ import com.github.rafael_souza_de_almeida.ticket_mania.catalog.repository.EventR
 import com.github.rafael_souza_de_almeida.ticket_mania.order.domain.Ticket;
 import com.github.rafael_souza_de_almeida.ticket_mania.order.domain.enums.TicketStatus;
 import com.github.rafael_souza_de_almeida.ticket_mania.order.domain.enums.TicketType;
-import com.github.rafael_souza_de_almeida.ticket_mania.order.dto.TicketBatchRequestDto;
+import com.github.rafael_souza_de_almeida.ticket_mania.order.dto.ticket.TicketBatchRequestDto;
 import com.github.rafael_souza_de_almeida.ticket_mania.order.exception.EventNotFoundException;
 import com.github.rafael_souza_de_almeida.ticket_mania.order.repository.TicketRepository;
 import org.junit.jupiter.api.BeforeEach;

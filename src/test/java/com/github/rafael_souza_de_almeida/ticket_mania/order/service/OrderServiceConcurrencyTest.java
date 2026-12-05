@@ -6,7 +6,7 @@ import com.github.rafael_souza_de_almeida.ticket_mania.order.domain.Order;
 import com.github.rafael_souza_de_almeida.ticket_mania.order.domain.Ticket;
 import com.github.rafael_souza_de_almeida.ticket_mania.order.domain.enums.TicketStatus;
 import com.github.rafael_souza_de_almeida.ticket_mania.order.domain.enums.TicketType;
-import com.github.rafael_souza_de_almeida.ticket_mania.order.dto.OrderRequestDto;
+import com.github.rafael_souza_de_almeida.ticket_mania.order.dto.order.OrderRequestDto;
 import com.github.rafael_souza_de_almeida.ticket_mania.order.repository.OrderRepository;
 import com.github.rafael_souza_de_almeida.ticket_mania.order.repository.TicketRepository;
 import com.github.rafael_souza_de_almeida.ticket_mania.user.domain.User;
@@ -19,7 +19,6 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import java.math.BigDecimal;

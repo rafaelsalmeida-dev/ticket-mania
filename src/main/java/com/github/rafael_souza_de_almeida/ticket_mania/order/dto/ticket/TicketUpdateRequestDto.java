@@ -1,4 +1,4 @@
-package com.github.rafael_souza_de_almeida.ticket_mania.order.dto;
+package com.github.rafael_souza_de_almeida.ticket_mania.order.dto.ticket;
 
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotNull;

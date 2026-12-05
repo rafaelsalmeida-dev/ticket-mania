@@ -1,9 +1,11 @@
-package com.github.rafael_souza_de_almeida.ticket_mania.order.dto;
+package com.github.rafael_souza_de_almeida.ticket_mania.order.dto.order;
 
 import com.github.rafael_souza_de_almeida.ticket_mania.order.domain.enums.OrderStatus;
+import com.github.rafael_souza_de_almeida.ticket_mania.order.dto.ticket.TicketItemDto;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.UUID;
 
 public record OrderSummaryDto(
@@ -11,7 +13,7 @@ public record OrderSummaryDto(
         OrderStatus status,
         BigDecimal totalAmount,
         LocalDateTime createdAt,
-        TicketItemDto ticket)
+        List<TicketItemDto> tickets)
 {
 
 }

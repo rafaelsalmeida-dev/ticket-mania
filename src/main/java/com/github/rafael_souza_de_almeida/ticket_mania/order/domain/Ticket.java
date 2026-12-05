@@ -22,6 +22,10 @@ public class Ticket {
     @JoinColumn(name = "event_id", nullable = false)
     private Event event;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "order_id")
+    private Order order;
+
     @Column(nullable = false)
     private BigDecimal price;
 
@@ -33,9 +37,10 @@ public class Ticket {
     @Column(nullable = false)
     private TicketStatus status;
 
-    public Ticket(UUID id, Event event, BigDecimal price, TicketType ticketType, TicketStatus status) {
+    public Ticket(UUID id, Event event, Order order, BigDecimal price, TicketType ticketType, TicketStatus status) {
         this.id = id;
         this.event = event;
+        this.order = order;
         this.price = price;
         this.ticketType = ticketType;
         this.status = status;
@@ -84,16 +89,23 @@ public class Ticket {
         this.status = status;
     }
 
+    public Order getOrder() {
+        return order;
+    }
+
+    public void setOrder(Order order) {
+        this.order = order;
+    }
+
     @Override
     public boolean equals(Object o) {
-
         if (this == o) return true;
         if (!(o instanceof Ticket ticket)) return false;
-        return Objects.equals(getId(), ticket.getId()) && Objects.equals(getEvent(), ticket.getEvent()) && Objects.equals(getPrice(), ticket.getPrice()) && getTicketType() == ticket.getTicketType() && getStatus() == ticket.getStatus();
+        return Objects.equals(getId(), ticket.getId()) && Objects.equals(getEvent(), ticket.getEvent()) && Objects.equals(getOrder(), ticket.getOrder()) && Objects.equals(getPrice(), ticket.getPrice()) && getTicketType() == ticket.getTicketType() && getStatus() == ticket.getStatus();
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(getId(), getEvent(), getPrice(), getTicketType(), getStatus());
+        return Objects.hash(getId(), getEvent(), getOrder(), getPrice(), getTicketType(), getStatus());
     }
 }

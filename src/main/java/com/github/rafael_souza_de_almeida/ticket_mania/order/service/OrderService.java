@@ -3,16 +3,13 @@ package com.github.rafael_souza_de_almeida.ticket_mania.order.service;
 
 import com.github.rafael_souza_de_almeida.ticket_mania.catalog.repository.EventRepository;
 import com.github.rafael_souza_de_almeida.ticket_mania.mapper.OrderMapper;
-import com.github.rafael_souza_de_almeida.ticket_mania.order.dto.OrderRequestDto;
-import com.github.rafael_souza_de_almeida.ticket_mania.order.dto.OrderResponseDto;
-import com.github.rafael_souza_de_almeida.ticket_mania.order.dto.OrderSummaryDto;
+import com.github.rafael_souza_de_almeida.ticket_mania.order.dto.order.OrderRequestDto;
+import com.github.rafael_souza_de_almeida.ticket_mania.order.dto.order.OrderResponseDto;
+import com.github.rafael_souza_de_almeida.ticket_mania.order.dto.order.OrderSummaryDto;
 import com.github.rafael_souza_de_almeida.ticket_mania.order.exception.EventNotFoundException;
 import com.github.rafael_souza_de_almeida.ticket_mania.order.exception.OrderNotFoundException;
-import com.github.rafael_souza_de_almeida.ticket_mania.order.exception.TicketUnavailableException;
 import com.github.rafael_souza_de_almeida.ticket_mania.order.repository.OrderRepository;
 import com.github.rafael_souza_de_almeida.ticket_mania.user.domain.User;
-import org.redisson.api.RLock;
-import org.redisson.api.RedissonClient;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.authentication.InsufficientAuthenticationException;
@@ -21,7 +18,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.UUID;
-import java.util.concurrent.TimeUnit;
 
 @Service
 public class OrderService {

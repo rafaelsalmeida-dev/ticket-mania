@@ -27,11 +27,12 @@ public interface TicketRepository extends JpaRepository<Ticket, UUID> {
       AND ticket_type = :ticketType
       AND status = 'AVAILABLE'
     ORDER BY id
-    LIMIT 1
+    LIMIT :quantity
     FOR UPDATE SKIP LOCKED
     """, nativeQuery = true)
-    Optional<Ticket> findFirstAvailableForUpdate(@Param("eventId") UUID eventId,
-                                                 @Param("ticketType") String ticketType);
+    List<Ticket> findAvailableForUpdate(@Param("eventId") UUID eventId,
+                                        @Param("ticketType") String ticketType,
+                                        @Param("quantity") int quantity);
 
     @Modifying(clearAutomatically = true)
     @Query(value = """

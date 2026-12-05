@@ -2,8 +2,8 @@ package com.github.rafael_souza_de_almeida.ticket_mania.mapper;
 
 import com.github.rafael_souza_de_almeida.ticket_mania.order.domain.Order;
 import com.github.rafael_souza_de_almeida.ticket_mania.order.domain.Ticket;
-import com.github.rafael_souza_de_almeida.ticket_mania.order.dto.OrderSummaryDto;
-import com.github.rafael_souza_de_almeida.ticket_mania.order.dto.TicketItemDto;
+import com.github.rafael_souza_de_almeida.ticket_mania.order.dto.order.OrderSummaryDto;
+import com.github.rafael_souza_de_almeida.ticket_mania.order.dto.ticket.TicketItemDto;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 

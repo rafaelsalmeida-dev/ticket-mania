@@ -13,10 +13,13 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
 public class OrderExpirationJob {
+
+    private static final Logger log = LoggerFactory.getLogger(OrderExpirationJob.class);
 
     private final OrderRepository orderRepository;
     private final TicketRepository ticketRepository;
@@ -26,8 +29,6 @@ public class OrderExpirationJob {
         this.ticketRepository = ticketRepository;
     }
 
-    Logger log = LoggerFactory.getLogger(OrderExpirationJob.class);
-
     @Scheduled(fixedRate = 60000)
     @Transactional
     public void cancelExpiredOrders() {
@@ -36,27 +37,30 @@ public class OrderExpirationJob {
 
         List<Order> expiredOrders = orderRepository.findByStatusAndCreatedAtBefore(OrderStatus.PENDING, expiredThreshold);
 
-        if(expiredOrders.isEmpty()) {
+        if (expiredOrders.isEmpty()) {
             return;
         }
 
         log.info("Found {} expired orders. Starting cancellation process...", expiredOrders.size());
 
-        for(Order order : expiredOrders) {
+        List<Ticket> ticketsToRelease = new ArrayList<>();
 
+        for (Order order : expiredOrders) {
             order.setStatus(OrderStatus.CANCELLED);
 
-            Ticket ticket = order.getTicket();
+            for (Ticket ticket : order.getTickets()) {
+                ticket.setStatus(TicketStatus.AVAILABLE);
+                ticket.setOrder(null);
+                ticketsToRelease.add(ticket);
+            }
 
-            ticket.setStatus(TicketStatus.AVAILABLE);
-
-            ticketRepository.save(ticket);
-            orderRepository.save(order);
-
-            log.info("Order {} cancelled. Ticket {} is AVAILABLE again.", order.getId(), ticket.getId());
-
+            order.getTickets().clear();
         }
 
-    }
+        ticketRepository.saveAll(ticketsToRelease);
+        orderRepository.saveAll(expiredOrders);
 
+        log.info("Cancelled {} expired orders and released {} tickets back to AVAILABLE.",
+                expiredOrders.size(), ticketsToRelease.size());
+    }
 }

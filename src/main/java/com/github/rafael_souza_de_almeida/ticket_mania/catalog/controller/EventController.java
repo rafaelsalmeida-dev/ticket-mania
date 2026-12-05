@@ -4,9 +4,9 @@ import com.github.rafael_souza_de_almeida.ticket_mania.catalog.dto.EventRequestD
 import com.github.rafael_souza_de_almeida.ticket_mania.catalog.dto.EventResponseDto;
 import com.github.rafael_souza_de_almeida.ticket_mania.catalog.service.EventService;
 import com.github.rafael_souza_de_almeida.ticket_mania.order.domain.enums.TicketType;
-import com.github.rafael_souza_de_almeida.ticket_mania.order.dto.TicketBatchRequestDto;
-import com.github.rafael_souza_de_almeida.ticket_mania.order.dto.TicketUpdateRequestDto;
-import com.github.rafael_souza_de_almeida.ticket_mania.order.dto.TicketUpdateResponseDto;
+import com.github.rafael_souza_de_almeida.ticket_mania.order.dto.ticket.TicketBatchRequestDto;
+import com.github.rafael_souza_de_almeida.ticket_mania.order.dto.ticket.TicketUpdateRequestDto;
+import com.github.rafael_souza_de_almeida.ticket_mania.order.dto.ticket.TicketUpdateResponseDto;
 import com.github.rafael_souza_de_almeida.ticket_mania.order.service.TicketService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;

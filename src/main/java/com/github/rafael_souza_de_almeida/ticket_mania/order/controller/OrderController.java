@@ -1,8 +1,8 @@
 package com.github.rafael_souza_de_almeida.ticket_mania.order.controller;
 
-import com.github.rafael_souza_de_almeida.ticket_mania.order.dto.OrderRequestDto;
-import com.github.rafael_souza_de_almeida.ticket_mania.order.dto.OrderResponseDto;
-import com.github.rafael_souza_de_almeida.ticket_mania.order.dto.OrderSummaryDto;
+import com.github.rafael_souza_de_almeida.ticket_mania.order.dto.order.OrderRequestDto;
+import com.github.rafael_souza_de_almeida.ticket_mania.order.dto.order.OrderResponseDto;
+import com.github.rafael_souza_de_almeida.ticket_mania.order.dto.order.OrderSummaryDto;
 import com.github.rafael_souza_de_almeida.ticket_mania.order.service.OrderPaymentService;
 import com.github.rafael_souza_de_almeida.ticket_mania.order.service.OrderService;
 import com.github.rafael_souza_de_almeida.ticket_mania.user.domain.User;
@@ -41,8 +41,8 @@ public class OrderController {
     }
 
     @PatchMapping("/mock-success/{orderId}")
-    public ResponseEntity<Void> simulateSuccessfulPayment(@PathVariable UUID orderId) {
-        orderPaymentService.fulfillOrder(orderId);
+    public ResponseEntity<Void> simulateSuccessfulPayment(@PathVariable UUID orderId, @AuthenticationPrincipal User user) {
+        orderPaymentService.fulfillOrder(orderId, user.getId());
         return ResponseEntity.ok().build();
     }
 

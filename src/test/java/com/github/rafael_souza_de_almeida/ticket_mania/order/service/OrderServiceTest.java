@@ -1,7 +1,7 @@
 package com.github.rafael_souza_de_almeida.ticket_mania.order.service;
 
-import com.github.rafael_souza_de_almeida.ticket_mania.order.dto.OrderRequestDto;
-import com.github.rafael_souza_de_almeida.ticket_mania.order.dto.OrderResponseDto;
+import com.github.rafael_souza_de_almeida.ticket_mania.order.dto.order.OrderRequestDto;
+import com.github.rafael_souza_de_almeida.ticket_mania.order.dto.order.OrderResponseDto;
 import com.github.rafael_souza_de_almeida.ticket_mania.order.exception.TicketUnavailableException;
 import com.github.rafael_souza_de_almeida.ticket_mania.user.domain.User;
 import com.github.rafael_souza_de_almeida.ticket_mania.user.domain.enums.Role;
@@ -24,8 +24,6 @@ import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.ArgumentMatchers.anyLong;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
