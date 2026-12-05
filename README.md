@@ -209,27 +209,22 @@ Ela permite visualizar os endpoints disponíveis, consultar os contratos das req
 
 **Visão geral da documentação**
 
-![Swagger UI - Visão geral](docs/images/swagger-overview.png)
-
-> Adicione aqui um print da página inicial do Swagger.
+> ![img.png](img.png)
 
 **Autenticação**
 
-![Swagger UI - Autenticação](docs/images/swagger-auth.png)
-
-> Adicione aqui um print dos endpoints de autenticação.
+![img_1.png](img_1.png)
+![img_2.png](img_2.png)
 
 **Eventos e ingressos**
 
-![Swagger UI - Eventos](docs/images/swagger-events.png)
-
-> Adicione aqui um print dos endpoints de eventos e ingressos.
+![img_3.png](img_3.png)
+![img_4.png](img_4.png)
 
 **Pedidos**
 
-![Swagger UI - Pedidos](docs/images/swagger-orders.png)
-
-> Adicione aqui um print dos endpoints de pedidos e compras.
+![img_5.png](img_5.png)
+![img_6.png](img_6.png)
 
 ## 🔐 Endpoints
 
@@ -316,20 +311,6 @@ O objetivo é verificar a integridade do estoque, garantindo que a quantidade de
 
 **Resultado:** apenas uma requisição conseguiu reservar o ingresso. As outras 499 foram rejeitadas por indisponibilidade de estoque.
 
-### Cenário 2: 500 usuários disputando 50 ingressos
-
-| Métrica | Resultado |
-|---|---:|
-| Usuários virtuais | 500 |
-| Ingressos disponíveis | 50 |
-| Compras realizadas | 50 |
-| Compras rejeitadas (409) | 338 |
-| Respostas inesperadas | 112 |
-| Checks aprovados | 77,6% |
-| Latência média | 249,2 ms |
-
-**Resultado:** as 50 reservas esperadas foram realizadas, mas 112 requisições retornaram respostas HTTP diferentes dos status esperados (201 ou 409). Esse cenário permanece sob investigação.
-
 ### Executando o benchmark
 
 Com a aplicação e o banco de dados em execução:
@@ -371,6 +352,6 @@ Algumas funcionalidades que podem ser exploradas em versões futuras:
 Desenvolvedor de Software | Java | Spring Boot | Python
 
 - GitHub: [rafaelsalmeida-dev](https://github.com/rafaelsalmeida-dev)
-- LinkedIn: [www.linkedin.com/in/rafael-almeida-a17064322](www.linkedin.com/in/rafael-almeida-a17064322)
+- LinkedIn: [Rafael Almeida](https://www.linkedin.com/in/rafael-almeida-a17064322/)
 
 Projeto desenvolvido com o objetivo de estudar e aplicar conceitos de desenvolvimento backend, arquitetura de software, segurança, concorrência e consistência de dados.
