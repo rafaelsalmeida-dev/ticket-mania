@@ -209,22 +209,22 @@ Ela permite visualizar os endpoints disponíveis, consultar os contratos das req
 
 **Visão geral da documentação**
 
-> ![img.png](img.png)
+> ![img.png](readme-images/img.png)
 
 **Autenticação**
 
-![img_1.png](img_1.png)
-![img_2.png](img_2.png)
+![img_1.png](readme-images/img_1.png)
+![img_2.png](readme-images/img_2.png)
 
 **Eventos e ingressos**
 
-![img_3.png](img_3.png)
-![img_4.png](img_4.png)
+![img_3.png](readme-images/img_3.png)
+![img_4.png](readme-images/img_4.png)
 
 **Pedidos**
 
-![img_5.png](img_5.png)
-![img_6.png](img_6.png)
+![img_5.png](readme-images/img_5.png)
+![img_6.png](readme-images/img_6.png)
 
 ## 🔐 Endpoints
 
