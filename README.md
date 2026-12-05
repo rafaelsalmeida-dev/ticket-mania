@@ -16,7 +16,7 @@ O principal desafio do projeto é garantir que, diante de múltiplas requisiçõ
 
 ## 📌 Principais características
 
-- **Controle de concorrência:** utilização de mecanismos de bloqueio no PostgreSQL para impedir que múltiplas transações reservem o mesmo ingresso.
+- **Controle de concorrência:** utilização de mecanismos de bloqueio no PostgreSQL e Redis para impedir que múltiplas transações reservem o mesmo ingresso.
 - **Gerenciamento de pedidos:** criação e acompanhamento de pedidos com diferentes estados.
 - **Reserva com expiração:** pedidos não pagos após 15 minutos são cancelados automaticamente, liberando os ingressos para novas compras.
 - **Autenticação e autorização:** Spring Security com JWT assinado utilizando RSA256.
