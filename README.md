@@ -1,5 +1,3 @@
-[![Ticket Mania CI](https://github.com/rafaelsalmeida-dev/ticket-mania/actions/workflows/gradle-publish.ci.yml/badge.svg)](https://github.com/rafaelsalmeida-dev/ticket-mania/actions/workflows/gradle-publish.ci.yml)
-
 # 🎟️ Ticket Mania
 
 API REST de venda de ingressos desenvolvida com **Java e Spring Boot**, projetada para lidar com alta concorrência. O sistema garante a integridade do estoque mesmo quando centenas de usuários tentam comprar o último ingresso simultaneamente, evitando vendas duplicadas (*overselling*).
@@ -12,6 +10,7 @@ O principal desafio do projeto é garantir que, diante de múltiplas requisiçõ
 ![Docker](https://img.shields.io/badge/Docker-Containerized-2496ED)
 ![JWT](https://img.shields.io/badge/Security-JWT-black)
 ![Tests](https://img.shields.io/badge/Tests-JUnit%205-green)
+[![Ticket Mania CI](https://github.com/rafaelsalmeida-dev/ticket-mania/actions/workflows/gradle-publish.ci.yml/badge.svg)](https://github.com/rafaelsalmeida-dev/ticket-mania/actions/workflows/gradle-publish.ci.yml)
 
 ---
 
