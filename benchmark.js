@@ -1,51 +1,85 @@
 import http from 'k6/http';
-import { check } from 'k6';
+import { check, fail } from 'k6';
+import { Counter } from 'k6/metrics';
+
+const BASE = 'http://localhost:8080/api/v1';
+const EVENT_ID = '9e4f5a3b-2d7c-4861-a472-8f9215b3c5a6';
+const TICKET_TYPE = 'VIP';
+
+const sold = new Counter('tickets_reserved');
+const rejected = new Counter('tickets_rejected');
+const unexpected = new Counter('unexpected_status');
+const statusCount = new Counter('status_count');
+
+http.setResponseCallback(http.expectedStatuses(200, 201, 409));
 
 export const options = {
   scenarios: {
     high_traffic_spike: {
-      executor: 'shared-iterations',
+      executor: 'per-vu-iterations',
       vus: 500,
-      iterations: 500,
-      maxDuration: '10s',
+      iterations: 1,
+      maxDuration: '30s',
     },
+  },
+  thresholds: {
+    unexpected_status: ['count==0'],
+    checks: ['rate==1.0'],
   },
 };
 
 export function setup() {
-  const loginPayload = JSON.stringify({
-    email: 'admin@ticketmania.com',
-    password: 'admin123'
-  });
+  const res = http.post(
+    `${BASE}/auth/login`,
+    JSON.stringify({ email: 'admin@ticketmania.com', password: 'admin123' }),
+    { headers: { 'Content-Type': 'application/json' } }
+  );
 
-  const loginRes = http.post('http://localhost:8080/api/v1/auth/login', loginPayload, {
-    headers: { 'Content-Type': 'application/json' },
-  });
+  if (res.status !== 200) {
+    fail(`Login falhou (${res.status}): ${res.body}`);
+  }
 
+  const token = res.json('token') || res.json('accessToken');
+  if (!token) {
+    fail(`Campo de token não encontrado na resposta do login: ${res.body}`);
+  }
 
-  const targetTicketId = '845d6231-8d4d-41c3-b859-36ab93a89dfa';
+  sold.add(0);
+  rejected.add(0);
+  unexpected.add(0);
 
-  return {
-    token: loginRes.json('token'),
-    ticketId: targetTicketId
-  };
+  return { token };
 }
 
 export default function (data) {
-  const url = 'http://localhost:8080/api/v1/orders';
-  const payload = JSON.stringify({ ticketId: data.ticketId });
+  const res = http.post(
+    `${BASE}/orders`,
+    JSON.stringify({ eventId: EVENT_ID, ticketType: TICKET_TYPE, quantity: 1 }),
+    {
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${data.token}`,
+      },
+    }
+  );
 
-  const params = {
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${data.token}`,
-    },
-  };
+  statusCount.add(1, { status: String(res.status) });
 
-  const res = http.post(url, payload, params);
+  if (res.status === 201) {
+    sold.add(1);
+  } else if (res.status === 409) {
+    rejected.add(1);
+    if (__VU === 1) {
+      console.log(`[VU 1 - 409] body=${res.body}`);
+    }
+  } else {
+    unexpected.add(1);
+    if (__VU <= 5) {
+      console.log(`[VU ${__VU}] status=${res.status} error=${res.error} body=${res.body}`);
+    }
+  }
 
   check(res, {
-    'Successful Buyer (HTTP 200/201)': (r) => r.status === 200 || r.status === 201,
-    'Blocked by Redis Lock (HTTP 400/409)': (r) => r.status === 400 || r.status === 409,
+    'status is 201 or 409': (r) => r.status === 201 || r.status === 409,
   });
 }
