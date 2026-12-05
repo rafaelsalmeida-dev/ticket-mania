@@ -81,7 +81,7 @@ class TicketServiceTest {
 
         for (Ticket ticket : savedTickets) {
             assertEquals(event, ticket.getEvent());
-            assertEquals(TicketType.VIP, ticket.getType());
+            assertEquals(TicketType.VIP, ticket.getTicketType());
             assertEquals(TicketStatus.AVAILABLE, ticket.getStatus());
             assertEquals(new BigDecimal("250.00"), ticket.getPrice());
         }

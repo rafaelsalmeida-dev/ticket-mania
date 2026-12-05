@@ -4,6 +4,7 @@ import com.github.rafael_souza_de_almeida.ticket_mania.order.domain.enums.OrderS
 import jakarta.persistence.*;
 import org.hibernate.annotations.CreationTimestamp;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.Objects;
 import java.util.UUID;
@@ -31,12 +32,17 @@ public class Order {
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
 
-    public Order(UUID id, UUID userId, Ticket ticket, OrderStatus status, LocalDateTime createdAt) {
+    @Column(name = "total_amount", nullable = false)
+    private BigDecimal totalAmount;
+
+
+    public Order(UUID id, UUID userId, Ticket ticket, OrderStatus status, LocalDateTime createdAt, BigDecimal totalAmount) {
         this.id = id;
         this.userId = userId;
         this.ticket = ticket;
         this.status = status;
         this.createdAt = createdAt;
+        this.totalAmount = totalAmount;
     }
 
     public Order() {
@@ -80,6 +86,14 @@ public class Order {
 
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public BigDecimal getTotalAmount() {
+        return totalAmount;
+    }
+
+    public void setTotalAmount(BigDecimal totalAmount) {
+        this.totalAmount = totalAmount;
     }
 
     @Override

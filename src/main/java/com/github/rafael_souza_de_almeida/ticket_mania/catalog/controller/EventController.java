@@ -3,9 +3,13 @@ package com.github.rafael_souza_de_almeida.ticket_mania.catalog.controller;
 import com.github.rafael_souza_de_almeida.ticket_mania.catalog.dto.EventRequestDto;
 import com.github.rafael_souza_de_almeida.ticket_mania.catalog.dto.EventResponseDto;
 import com.github.rafael_souza_de_almeida.ticket_mania.catalog.service.EventService;
+import com.github.rafael_souza_de_almeida.ticket_mania.order.domain.enums.TicketType;
 import com.github.rafael_souza_de_almeida.ticket_mania.order.dto.TicketBatchRequestDto;
+import com.github.rafael_souza_de_almeida.ticket_mania.order.dto.TicketUpdateRequestDto;
+import com.github.rafael_souza_de_almeida.ticket_mania.order.dto.TicketUpdateResponseDto;
 import com.github.rafael_souza_de_almeida.ticket_mania.order.service.TicketService;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Min;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -14,7 +18,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -85,13 +88,28 @@ public class EventController {
     }
 
     @PostMapping("/{id}/tickets")
-    public ResponseEntity<Void> add_tickets(@PathVariable UUID id, @RequestBody TicketBatchRequestDto dto) {
+    public ResponseEntity<Void> add_tickets(@PathVariable UUID id, @RequestBody @Valid TicketBatchRequestDto dto) {
 
         ticketService.generateTicketsForEvent(id, dto);
 
         return ResponseEntity.status(HttpStatus.OK).build();
 
     }
+
+    @PutMapping("/{eventId}/tickets/{type}")
+    public TicketUpdateResponseDto updateTicketPrice(@PathVariable UUID eventId,
+                                                     @PathVariable TicketType type,
+                                                     @RequestBody @Valid TicketUpdateRequestDto dto) {
+        return ticketService.updatePrice(eventId, type, dto);
+    }
+
+    @DeleteMapping("/{eventId}/tickets/{type}")
+    public TicketUpdateResponseDto deleteTickets(@PathVariable UUID eventId,
+                                                 @PathVariable TicketType type,
+                                                 @RequestParam(required = false) @Min(1) Integer quantity) {
+        return ticketService.deleteAvailable(eventId, type, quantity);
+    }
+
 
 
 }

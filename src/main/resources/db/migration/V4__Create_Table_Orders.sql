@@ -4,6 +4,7 @@ CREATE TABLE tb_orders (
     ticket_id UUID NOT NULL,
     status VARCHAR(50) NOT NULL,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    total_amount DECIMAL(19, 2) NOT NULL,
 
     CONSTRAINT uk_order_ticket UNIQUE (ticket_id),
 

@@ -4,7 +4,10 @@ import com.github.rafael_souza_de_almeida.ticket_mania.catalog.domain.Event;
 import com.github.rafael_souza_de_almeida.ticket_mania.catalog.repository.EventRepository;
 import com.github.rafael_souza_de_almeida.ticket_mania.order.domain.Ticket;
 import com.github.rafael_souza_de_almeida.ticket_mania.order.domain.enums.TicketStatus;
+import com.github.rafael_souza_de_almeida.ticket_mania.order.domain.enums.TicketType;
 import com.github.rafael_souza_de_almeida.ticket_mania.order.dto.TicketBatchRequestDto;
+import com.github.rafael_souza_de_almeida.ticket_mania.order.dto.TicketUpdateRequestDto;
+import com.github.rafael_souza_de_almeida.ticket_mania.order.dto.TicketUpdateResponseDto;
 import com.github.rafael_souza_de_almeida.ticket_mania.order.exception.EventNotFoundException;
 import com.github.rafael_souza_de_almeida.ticket_mania.order.repository.TicketRepository;
 import org.springframework.stereotype.Service;
@@ -39,12 +42,43 @@ public class TicketService {
             ticket.setEvent(event);
             ticket.setStatus(TicketStatus.AVAILABLE);
             ticket.setPrice(dto.price());
-            ticket.setType(dto.type());
+            ticket.setTicketType(dto.type());
 
 
             ticketsToSave.add(ticket);
         }
 
         ticketRepository.saveAll(ticketsToSave);
+    }
+
+    @Transactional
+    public TicketUpdateResponseDto updatePrice(UUID eventId, TicketType type, TicketUpdateRequestDto dto) {
+        checkEventExists(eventId);
+
+        int updated = ticketRepository.updatePriceOfAvailable(eventId, type.name(), dto.price());
+
+        return new TicketUpdateResponseDto(updated, countAvailable(eventId, type));
+    }
+
+
+    @Transactional
+    public TicketUpdateResponseDto deleteAvailable(UUID eventId, TicketType type, Integer quantity) {
+        checkEventExists(eventId);
+
+        int limit = (quantity == null) ? Integer.MAX_VALUE : quantity;
+        int deleted = ticketRepository.deleteAvailable(eventId, type.name(), limit);
+
+        return new TicketUpdateResponseDto(deleted, countAvailable(eventId, type));
+    }
+
+
+    private void checkEventExists(UUID eventId) {
+        if (!eventRepository.existsById(eventId)) {
+            throw new EventNotFoundException("Event not found");
+        }
+    }
+
+    private long countAvailable(UUID eventId, TicketType type) {
+        return ticketRepository.countByEventIdAndTicketTypeAndStatus(eventId, type, TicketStatus.AVAILABLE);
     }
 }
